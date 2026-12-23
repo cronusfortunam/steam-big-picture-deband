@@ -37,7 +37,7 @@ jobs:
           deband.run_action("preview", steam, preview=preview, ffmpeg=exe)
           root = tk.Tk()
           app = App(root, steam)
-          root.geometry("660x440+40+40")
+          root.geometry("700x560+40+40")
           app.preview = preview
           app.preview_root = steam
           app.refresh(app.tr("done_preview"))
