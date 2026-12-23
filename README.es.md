@@ -1,0 +1,38 @@
+# Steam Big Picture Deband — Español
+
+[English README](README.md) · [Descargar para Windows](https://github.com/cronusfortunam/steam-big-picture-deband/releases/latest/download/Steam-Big-Picture-Deband-Windows-x64.zip)
+
+## Guide in Spanish / Guía en español
+
+### Opción 1: Aplicación portable para Windows
+
+[Descargar ZIP de Windows x64](https://github.com/cronusfortunam/steam-big-picture-deband/releases/latest/download/Steam-Big-Picture-Deband-Windows-x64.zip). Extrae la carpeta completa, abre el ejecutable y selecciona `es`.
+
+1. Pulsa **Previsualizar** y compara ambos vídeos. El primer uso pide permiso para descargar FFmpeg (unos 31 MB) y verifica su huella SHA-256. No necesitas instalar Python.
+2. Cierra Steam por completo y pulsa **Instalar**. Abre Steam con su animación predeterminada.
+3. Cierra Steam y pulsa **Restaurar original** si quieres volver atrás. Solo se retira la modificación verificada.
+
+El ejecutable no está firmado. No desactives la protección de Windows si lo bloquea: puedes usar el código fuente o FFmpeg directamente.
+
+### Opción 2: Línea de comandos con Python
+
+[Descarga el código fuente](https://github.com/cronusfortunam/steam-big-picture-deband/archive/refs/heads/main.zip), descomprímelo y abre una terminal en la carpeta de `deband.py`. Requiere Python 3.10 o posterior y una unidad compatible con enlaces físicos (p. ej. NTFS). Si ya tienes FFmpeg con libvpx-vp9 en el PATH, omite la primera línea.
+
+```bat
+py -m pip install imageio-ffmpeg
+py deband.py status
+py deband.py preview
+```
+
+Compara `bigpicture-preview.webm` con el original en la misma pantalla. Si te gusta, cierra Steam, ejecuta `py deband.py install` y vuelve a abrirlo. Para deshacer, cierra Steam, ejecuta `py deband.py undo` y reinicia. Solo se retira el archivo generado si coincide con la huella SHA-256 guardada. Puedes sustituir `py` por `python`. Para otra instalación añade `--steam "D:\Steam"`. Si hay un vídeo personalizado o registro previo, la instalación se detiene: conserva los archivos que no reconozcas.
+
+### Opción 3: Solo FFmpeg (sin la app ni Python)
+
+Descarga [FFmpeg](https://ffmpeg.org/download.html) con libvpx-vp9 y añádelo al PATH. Abre CMD en la carpeta de Steam. Ejecuta el [comando de FFmpeg de la documentación principal](README.md#option-3-ffmpeg-only-no-app-or-python), que genera una vista previa en la carpeta temporal.
+
+Compara los dos vídeos. Si prefieres el nuevo:
+
+- Cierra Steam. Crea la carpeta `config\uioverrides\movies` si no existe.
+- **Si no hay ya un vídeo personalizado**, copia la vista previa allí con el nombre `bigpicture_startup.webm`. No sobrescribas el original ni otra personalización.
+- Abre Steam con su animación predeterminada. Para deshacer, cierra Steam y elimina únicamente la copia añadida. Si tienes dudas, no la borres.
+
