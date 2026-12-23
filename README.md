@@ -8,13 +8,13 @@ Windows 64-bit · No Steam login · Local processing · Reversible · No Millenn
 
 ## See it in action
 
-![Six-second demo: the Windows app preview followed by the before-and-after comparison](docs/media/demo.gif)
+![App preview, real Steam before and after, then an equally contrast-enhanced diagnostic comparison](docs/media/demo.gif)
 
-[Full-resolution comparison](docs/media/comparison.png) · [Full-quality video](https://raw.githubusercontent.com/cronusfortunam/steam-big-picture-deband/main/docs/media/comparison.mp4)
+The ten-second GIF shows the actual Windows app followed by a real decoded frame from Steam's original startup video and the installed Deband override. The last panel **amplifies grayscale contrast equally on both sides** to reveal the dark gradient steps; it is a diagnostic view, not a change to the actual video or display settings.
 
-The GIF is a compressed preview of the actual filter output on an intentionally banded **synthetic test clip**, not a screenshot of Valve's video or a TV. Both sides use the same source frame and display scale. You may notice fine grain. Compare the intro yourself on your own display before installing.
+[Open the contrast-enhanced comparison as a PNG](docs/media/steam-gradient-diagnostic.png) · [Unadjusted real comparison](docs/media/steam-gradient-comparison.png) · [Windows app screenshot](docs/media/app-preview.png)
 
-[View the full-size Windows app screenshot](docs/media/app-preview.png)
+[Full-quality synthetic test video](https://raw.githubusercontent.com/cronusfortunam/steam-big-picture-deband/main/docs/media/comparison.mp4) · [Synthetic test comparison](docs/media/comparison.png)
 
 ### Real Steam startup frame
 
@@ -85,4 +85,4 @@ If you try it, please tell us whether the rings look less pronounced and whether
 - [Steam Client Beta: Startup video has visible colour banding](https://steamcommunity.com/groups/SteamClientBeta/discussions/3/3546050190324338134/)
 - [Report an issue](https://github.com/cronusfortunam/steam-big-picture-deband/issues) · [FFmpeg filters](https://ffmpeg.org/ffmpeg-filters.html#gradfun)
 
-Unofficial community project. No complete Valve video, audio or FFmpeg binaries are included. The animated demo uses generated test media; a small still crop of the actual Steam gradient is provided for comparison.
+Unofficial community project. No complete Valve video, audio or FFmpeg binaries are included. The animated demo and still comparisons show small gradient crops from the actual Steam video; the separate synthetic test video uses generated media.
