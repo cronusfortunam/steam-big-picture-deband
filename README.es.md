@@ -4,15 +4,17 @@
 
 [Comparación con un fotograma real de Steam](README.md#real-steam-startup-frame) · [Guía de la comunidad Steam (en inglés)](https://steamcommunity.com/sharedfiles/filedetails/?id=3861599961)
 
-## Guide in Spanish / Guía en español
+![Tutorial en bucle de 29 segundos con el fotograma azul original, la vista previa, la instalación y la restauración.](docs/media/tutorial-blue.png)
+
+[Descargar el tutorial con sonido (MP4)](https://raw.githubusercontent.com/cronusfortunam/steam-big-picture-deband/main/docs/media/Steam-Big-Picture-Deband.mp4)
+
+## Guía en español
 
 ### Opción 1: Aplicación portable para Windows
 
 [Descargar ZIP de Windows x64](https://github.com/cronusfortunam/steam-big-picture-deband/releases/latest/download/Steam-Big-Picture-Deband-Windows-x64.zip). Extrae la carpeta completa, abre el ejecutable y pulsa **ES** arriba a la derecha.
 
-[![Vista previa de la aplicación en español](docs/media/app-preview-es.png)](https://raw.githubusercontent.com/cronusfortunam/steam-big-picture-deband/main/docs/media/Steam-Big-Picture-Deband.mp4)
-
-[Ver el tutorial de 29 segundos en inglés](https://raw.githubusercontent.com/cronusfortunam/steam-big-picture-deband/main/docs/media/Steam-Big-Picture-Deband.mp4)
+![Vista previa de la aplicación en español](docs/media/app-preview-es.png)
 
 1. Pulsa **Previsualizar** y compara ambos vídeos. El primer uso pide permiso para descargar FFmpeg (unos 31 MB) y verifica su huella SHA-256. No necesitas instalar Python.
 2. Cierra Steam por completo y pulsa **Instalar**. Abre Steam con su animación predeterminada.
