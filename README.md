@@ -1,4 +1,4 @@
-# Steam Big Picture Deband
+![Steam Big Picture Deband — Keep the intro. Lose the harsh bands.](docs/media/header.svg)
 
 **Smooth out the dark rings in Steam's Big Picture startup movie. Keep the original animation.**
 
@@ -8,19 +8,23 @@ Windows 64-bit · No Steam login · Local processing · Reversible · No Millenn
 
 ## See the difference / Mira la diferencia
 
-[![Before and after: circular bands become less pronounced after applying the Deband filter to the same synthetic frame](docs/media/comparison.png)](https://raw.githubusercontent.com/cronusfortunam/steam-big-picture-deband/main/docs/media/comparison.mp4)
+![Four-second animated before/after comparison of the same synthetic moving gradient](docs/media/comparison.gif)
 
-[▶ Watch the 4-second comparison / Ver la comparación en movimiento](https://raw.githubusercontent.com/cronusfortunam/steam-big-picture-deband/main/docs/media/comparison.mp4)
+[Full-resolution still / Imagen original](docs/media/comparison.png) · [Full-quality video / Vídeo en MP4](https://raw.githubusercontent.com/cronusfortunam/steam-big-picture-deband/main/docs/media/comparison.mp4)
 
-This is the actual filter output on an intentionally banded **synthetic test clip**, not a screenshot of Valve's video or a TV. Both sides use the same source frame and display scale. You may notice fine grain. Compare the intro yourself on your own display before installing.
+The GIF is a compressed preview of the actual filter output on an intentionally banded **synthetic test clip**, not a screenshot of Valve's video or a TV. Both sides use the same source frame and display scale. You may notice fine grain. Compare the intro yourself on your own display before installing.
 
 Es una prueba sintética con el filtro real, no una captura del vídeo de Valve ni de un televisor. El resultado depende del vídeo y de la pantalla.
+
+## The app / La aplicación
+
+![Actual Windows application after creating a preview with a synthetic test video](docs/media/app-preview.png)
+
+Preview · Install · Restore original / Previsualizar · Instalar · Restaurar original
 
 ## English
 
 ### Option 1: Portable Windows app
-
-![Actual Windows application after creating a preview with a synthetic test video](docs/media/app-preview.png)
 
 1. [Download the portable ZIP](https://github.com/cronusfortunam/steam-big-picture-deband/releases/latest/download/Steam-Big-Picture-Deband-Windows-x64.zip), extract the **entire folder** and open `Steam-Big-Picture-Deband.exe`. No Python installation or command prompt needed.
 2. Select your Steam folder if it isn't detected. Click **Preview**, then **Play original** and **Play preview** to compare. On first use, the app asks permission to download FFmpeg (about 31 MB) from PyPI and verifies SHA-256 before running it.
