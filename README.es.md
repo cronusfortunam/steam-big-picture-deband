@@ -16,7 +16,7 @@ El ejecutable no está firmado. No desactives la protección de Windows si lo bl
 
 ### Opción 2: Línea de comandos con Python
 
-[Descarga el código fuente](https://github.com/cronusfortunam/steam-big-picture-deband/archive/refs/heads/main.zip), descomprímelo y abre una terminal en la carpeta de `deband.py`. Requiere Python 3.10 o posterior y una unidad compatible con enlaces físicos (p. ej. NTFS). Si ya tienes FFmpeg con libvpx-vp9 en el PATH, omite la primera línea.
+[Descarga el código fuente](https://github.com/cronusfortunam/steam-big-picture-deband/archive/refs/heads/main.zip), descomprímelo y abre una terminal en la carpeta de `deband.py`. Requiere Python 3.10 o posterior y una unidad compatible con enlaces físicos (p. ej. NTFS). Si `ffmpeg -version` funciona en tu terminal y tu versión incluye libvpx-vp9, puedes omitir la primera línea; de lo contrario, la dependencia de Python lo proporciona.
 
 ```bat
 py -m pip install imageio-ffmpeg
@@ -28,7 +28,11 @@ Compara `bigpicture-preview.webm` con el original en la misma pantalla. Si te gu
 
 ### Opción 3: Solo FFmpeg (sin la app ni Python)
 
-Descarga [FFmpeg](https://ffmpeg.org/download.html) con libvpx-vp9 y añádelo al PATH. Abre CMD en la carpeta de Steam. Ejecuta el [comando de FFmpeg de la documentación principal](README.md#option-3-ffmpeg-only-no-app-or-python), que genera una vista previa en la carpeta temporal.
+No necesitas modificar la configuración de Windows.
+
+1. Descarga el [ZIP FFmpeg Essentials para Windows](https://www.gyan.dev/ffmpeg/builds/ffmpeg-release-essentials.zip) y descomprímelo.
+2. Abre la carpeta `bin`, donde está `ffmpeg.exe`. Pulsa en la barra de direcciones del Explorador de archivos, escribe `cmd` y pulsa Enter.
+3. Ejecuta el [comando de FFmpeg de la documentación principal](README.md#option-3-ffmpeg-only-no-app-or-python). Si Steam está instalado en otra ubicación, cambia solo la ruta después de `-i`. No tienes que configurar el PATH. Para ver el resultado, pulsa Win + R, escribe `%TEMP%` y abre `bigpicture-preview.webm`.
 
 Compara los dos vídeos. Si prefieres el nuevo:
 
