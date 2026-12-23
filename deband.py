@@ -42,17 +42,98 @@ def digest(path):
     return h.hexdigest()
 
 
-def render(source, dest):
-    ff = [encoder(), "-nostdin", "-hide_banner", "-loglevel", "error", "-xerror"]
-    subprocess.run(ff + [
-        "-n", "-stats", "-i", str(source), "-map", "0:v:0", "-map", "0:a:0",
-        "-vf", FILTER, "-c:v", "libvpx-vp9", "-pix_fmt", "yuv420p",
-        "-crf", "4", "-b:v", "0", "-threads", "4", "-row-mt", "1",
-        "-tile-columns", "2", "-cpu-used", "4", "-deadline", "good",
-        "-c:a", "copy", str(dest)
-    ], check=True)
-    subprocess.run(ff + ["-i", str(dest), "-map", "0:v:0", "-map", "0:a:0",
-                         "-f", "null", "-"], check=True)
+class DebandError(RuntimeError):
+    """An operation stopped safely without changing someone else's files."""
+
+
+def steam_running():
+    if sys.platform != "win32":
+        return False
+    tasklist = Path(os.environ.get("SystemRoot", r"C:\Windows")) / "System32" / "tasklist.exe"
+    result = subprocess.run([str(tasklist), "/FO", "CSV", "/NH"],
+                            capture_output=True, check=True,
+                            creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
+    return any(line.lstrip().lower().startswith((b'"steam.exe",', b'"steamwebhelper.exe",'))
+               for line in result.stdout.splitlines())
+
+
+def render(source, dest, ffmpeg=None):
+    ff = [str(ffmpeg or encoder()), "-nostdin", "-hide_banner", "-loglevel", "error", "-xerror"]
+    # A portable windowed executable must not open surprise console windows.
+    flags = getattr(subprocess, "CREATE_NO_WINDOW", 0)
+    for command in (
+        ff + ["-n", "-i", str(source), "-map", "0:v:0", "-map", "0:a:0",
+              "-vf", FILTER, "-c:v", "libvpx-vp9", "-pix_fmt", "yuv420p",
+              "-crf", "4", "-b:v", "0", "-threads", "4", "-row-mt", "1",
+              "-tile-columns", "2", "-cpu-used", "4", "-deadline", "good",
+              "-c:a", "copy", str(dest)],
+        ff + ["-i", str(dest), "-map", "0:v:0", "-map", "0:a:0", "-f", "null", "-"],
+    ):
+        result = subprocess.run(command, capture_output=True, creationflags=flags)
+        if result.returncode:
+            raise DebandError(result.stderr.decode("utf-8", errors="replace").strip()
+                              or "FFmpeg could not process the video.")
+
+
+def paths(root):
+    root = Path(root)
+    source = root / "steamui" / "movies" / MOVIE
+    target = root / "config" / "uioverrides" / "movies" / MOVIE
+    return source, target, target.with_suffix(".deband.sha256")
+
+
+def inspect(root):
+    source, target, marker = paths(root)
+    present, tracked = os.path.lexists(target), os.path.lexists(marker)
+    try:
+        matching = (target.is_file() and not target.is_symlink() and
+                    marker.is_file() and not marker.is_symlink() and
+                    digest(target) == marker.read_text(encoding="ascii").strip())
+    except (OSError, UnicodeError):
+        matching = False
+    state = "installed" if matching else "foreign" if present or tracked else "original"
+    return {"source": source, "target": target, "marker": marker,
+            "source_exists": source.is_file(), "state": state}
+
+
+def run_action(action, root, *, preview=None, ffmpeg=None, renderer=render):
+    source, target, marker = paths(root)
+    if action not in ("preview", "install", "undo"):
+        raise ValueError(f"Unknown action: {action}")
+    if action in ("install", "undo") and steam_running():
+        raise DebandError("Close Steam completely before changing the startup video.")
+    if not source.is_file():
+        raise DebandError("Steam intro missing. Check the original movie or Steam folder.")
+    if action == "undo":
+        if inspect(root)["state"] != "installed":
+            raise DebandError("No matching override. Nothing removed.")
+        target.unlink()
+        marker.unlink()
+        return source
+    install = action == "install"
+    if install and (os.path.lexists(target) or os.path.lexists(marker)):
+        raise DebandError("Existing override or receipt. Nothing overwritten.")
+    output = target if install else Path(preview or Path.cwd() / "bigpicture-preview.webm")
+    if os.path.lexists(output):
+        raise DebandError("Output already exists. Move it first.")
+    output.parent.mkdir(parents=True, exist_ok=True)
+    with tempfile.TemporaryDirectory(dir=output.parent) as tmp:
+        result = Path(tmp) / MOVIE
+        renderer(source, result, ffmpeg)
+        if install:
+            # Steam could have restarted while encoding. Don't alter it then.
+            if steam_running():
+                raise DebandError("Close Steam completely before installing the preview.")
+            with marker.open("x", encoding="ascii") as f:
+                f.write(digest(result) + "\n")
+        try:
+            # Atomically refuse an existing destination, including a racing install.
+            os.link(result, output)
+        except OSError:
+            if install:
+                marker.unlink()
+            raise
+    return output
 
 
 def main():
@@ -60,55 +141,20 @@ def main():
     parser.add_argument("action", choices=["status", "preview", "install", "undo"])
     parser.add_argument("--steam", type=Path, default=steam_dir(), help="Steam folder")
     args = parser.parse_args()
-    source = args.steam / "steamui" / "movies" / MOVIE
-    target = args.steam / "config" / "uioverrides" / "movies" / MOVIE
-    marker = target.with_suffix(".deband.sha256")
-    present = os.path.lexists(target)
-    tracked = os.path.lexists(marker)
     if args.action == "status":
-        print("Source:", source, source.is_file())
-        print("Override:", target, present)
-        print("Matches this tool's receipt:", present and target.is_file() and
-              marker.is_file() and digest(target) == marker.read_text().strip())
+        report = inspect(args.steam)
+        print("Source:", report["source"], report["source_exists"])
+        print("Override:", report["target"], report["state"] != "original")
+        print("Matches this tool's receipt:", report["state"] == "installed")
         return
-    if args.action == "undo":
-        if not (target.is_file() and marker.is_file() and
-                digest(target) == marker.read_text().strip()):
-            raise SystemExit("No matching override. Nothing removed.")
-        target.unlink()
-        marker.unlink()
-        print("Override removed. Restart Steam.")
-        return
-    if not source.is_file():
-        raise SystemExit("Steam intro missing. Check --steam and the original movie.")
-    install = args.action == "install"
-    if install and (present or tracked):
-        raise SystemExit("Existing override or receipt. Nothing overwritten. See README.")
-    output = target if install else Path.cwd() / "bigpicture-preview.webm"
-    if os.path.lexists(output):
-        raise SystemExit("Output already exists. Move it first.")
-    output.parent.mkdir(parents=True, exist_ok=True)
-    with tempfile.TemporaryDirectory(dir=output.parent) as tmp:
-        result = Path(tmp) / MOVIE
-        render(source, result)
-        if install:
-            checksum = digest(result)
-            with marker.open("x", encoding="ascii") as f:
-                f.write(checksum + "\n")
-        try:
-            # Atomically refuse any existing destination, including a racing install.
-            os.link(result, output)
-        except OSError:
-            if install:
-                marker.unlink()
-            raise
-    print("Created:", output)
-    if install:
+    output = run_action(args.action, args.steam)
+    print("Override removed. Restart Steam." if args.action == "undo" else f"Created: {output}")
+    if args.action == "install":
         print("Restart Steam and enter Big Picture.")
 
 
 if __name__ == "__main__":
     try:
         main()
-    except (OSError, subprocess.CalledProcessError) as exc:
+    except (DebandError, OSError, subprocess.CalledProcessError) as exc:
         sys.exit(str(exc))

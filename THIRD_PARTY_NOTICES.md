@@ -1,0 +1,7 @@
+# Third-party notices
+
+Steam Big Picture Deband is an independent community utility, not affiliated with Valve. No Steam media or FFmpeg executables are distributed.
+
+The portable application is built with [Python](https://www.python.org/), including its standard-library Tkinter and the Tcl/Tk runtime ([Tcl/Tk license](https://www.tcl.tk/software/tcltk/license.html)), and packaged using [PyInstaller](https://pyinstaller.org/en/stable/license.html), which provides a bootloader exception for distributed applications. The copy of the Python distribution license and available dependency license texts accompany the portable ZIP. Sources: [CPython](https://github.com/python/cpython), [Tcl](https://www.tcl.tk/software/tcltk/), [Tk](https://www.tcl.tk/software/tcltk/), [PyInstaller](https://github.com/pyinstaller/pyinstaller).
+
+On first use the app asks permission to download the Windows x64 wheel for [imageio-ffmpeg 0.6.0](https://pypi.org/project/imageio-ffmpeg/0.6.0/) directly from PyPI, verifies its SHA-256, extracts only a single expected FFmpeg executable, and checks its SHA-256 before use. The executable is stored in the user's local app cache and is not included in the release ZIP. [imageio-ffmpeg sources and licenses](https://github.com/imageio/imageio-ffmpeg/tree/v0.6.0); [FFmpeg source and licensing](https://ffmpeg.org/legal.html). No Steam account, telemetry, service credentials or user media are sent by the tool.
