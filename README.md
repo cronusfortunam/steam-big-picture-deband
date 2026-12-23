@@ -1,6 +1,18 @@
 # Steam Big Picture Deband
 
-[English](#english) · [Español](#español) · [Download ZIP / Descargar ZIP](https://github.com/cronusfortunam/steam-big-picture-deband/archive/refs/heads/main.zip)
+[English](#english) · [Español](#español) · [Source ZIP / Código fuente ZIP](https://github.com/cronusfortunam/steam-big-picture-deband/archive/refs/heads/main.zip)
+
+## Portable Windows app / Aplicación portable para Windows
+
+[**Download for Windows x64 / Descargar para Windows x64**](https://github.com/cronusfortunam/steam-big-picture-deband/releases/latest/download/Steam-Big-Picture-Deband-Windows-x64.zip) · [Releases](https://github.com/cronusfortunam/steam-big-picture-deband/releases)
+
+1. Download the portable release ZIP, extract the entire folder and open `Steam-Big-Picture-Deband.exe`. No Python installation or command prompt needed.
+2. Select your Steam folder if it isn't detected. Click **Preview**, then **Play original** and **Play preview** to compare. On first use, the app asks permission to download FFmpeg (about 31 MB) from PyPI and verifies SHA-256 before running it.
+3. Exit Steam fully, click **Install**, then open Steam with the default startup movie selected. **Restore original** undoes only our verified override; it never deletes the original.
+ 
+En español: descarga el ZIP portable, extrae la carpeta completa y abre el ejecutable. Cambia el selector a `es`, pulsa **Previsualizar** y compara ambos vídeos. Cierra Steam antes de **Instalar** o **Restaurar original**. La descarga de FFmpeg del primer uso requiere tu autorización. No necesitas instalar Python.
+
+The portable release is unsigned; if Windows or your organization blocks it, don't turn off security protections. The source and CLI remain available below. See [third-party notices](THIRD_PARTY_NOTICES.md).
 
 ## English
 
