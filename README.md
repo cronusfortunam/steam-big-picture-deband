@@ -2,7 +2,7 @@
 
 See dark rings around the controller when Steam starts? Reduce **color banding in the Big Picture startup animation** without replacing Valve’s original file.
 
-[**Download for Windows x64 (ZIP)**](https://github.com/cronusfortunam/steam-big-picture-deband/releases/latest/download/Steam-Big-Picture-Deband-Windows-x64.zip) · [Release & checksum](https://github.com/cronusfortunam/steam-big-picture-deband/releases/latest) · [Español](README.es.md)
+[**Download for Windows x64 (ZIP)**](https://github.com/cronusfortunam/steam-big-picture-deband/releases/latest/download/Steam-Big-Picture-Deband-Windows-x64.zip) · [**▶ Watch the 29-second tutorial**](https://raw.githubusercontent.com/cronusfortunam/steam-big-picture-deband/main/docs/media/Steam-Big-Picture-Deband.mp4) · [Release & checksum](https://github.com/cronusfortunam/steam-big-picture-deband/releases/latest) · [Español](README.es.md)
 
 ## Choose one way to get started
 
@@ -20,14 +20,16 @@ All three work locally. No Steam login required. Only the first option uses the 
 
 Look above the controller at **2.4 seconds**. The top row shows the original and processed frames. The bottom row boosts contrast equally on both sides to reveal the steps. Your intro keeps its normal brightness.
 
-[Full-size PNG](https://raw.githubusercontent.com/cronusfortunam/steam-big-picture-deband/main/docs/media/controller-comparison-preview.png) · [Animated comparison (APNG)](https://raw.githubusercontent.com/cronusfortunam/steam-big-picture-deband/main/docs/media/controller-lossless-demo.png) · [Watch the 24-second walkthrough (MP4)](https://raw.githubusercontent.com/cronusfortunam/steam-big-picture-deband/main/docs/media/Steam-Big-Picture-Deband.mp4)
+[Full-size PNG](https://raw.githubusercontent.com/cronusfortunam/steam-big-picture-deband/main/docs/media/controller-comparison-preview.png) · [Animated comparison (APNG)](https://raw.githubusercontent.com/cronusfortunam/steam-big-picture-deband/main/docs/media/controller-lossless-demo.png)
 
 ## Windows app
 
-[Download the portable ZIP](https://github.com/cronusfortunam/steam-big-picture-deband/releases/latest/download/Steam-Big-Picture-Deband-Windows-x64.zip) · [See the app](docs/media/app-preview.png)
+[Download the portable ZIP](https://github.com/cronusfortunam/steam-big-picture-deband/releases/latest/download/Steam-Big-Picture-Deband-Windows-x64.zip) · [Watch the guided demo (MP4)](https://raw.githubusercontent.com/cronusfortunam/steam-big-picture-deband/main/docs/media/Steam-Big-Picture-Deband.mp4)
+
+[![Windows app showing the playback buttons and highlighted Install step after preview. Click to watch the tutorial.](docs/media/app-preview.png)](https://raw.githubusercontent.com/cronusfortunam/steam-big-picture-deband/main/docs/media/Steam-Big-Picture-Deband.mp4)
 
 1. **Extract all** files from the ZIP. Open `Steam-Big-Picture-Deband.exe` inside the extracted folder. The app is unsigned. Leave Windows security protections enabled.
-2. Check the Steam folder and click **Preview**. On first use, approve the FFmpeg download from PyPI (~31 MB). The app checks both the package and executable against pinned SHA-256 hashes.
+2. Check the Steam folder and click **Preview**. On first use, approve the FFmpeg download from PyPI (~31 MB). Watch the download percentage, then wait for the preview. The app checks both the package and executable against pinned SHA-256 hashes.
 3. Compare **Play original** and **Play preview** in your WebM player. You can stop here without changing Steam.
 4. Choose Steam’s default startup movie, exit Steam completely, then click **Install**. Restart Steam and enter Big Picture.
 

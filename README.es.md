@@ -1,4 +1,4 @@
-# Steam Big Picture Deband — Español
+![Steam Big Picture Deband para Windows](docs/media/header.svg)
 
 [English README](README.md) · [Descargar para Windows](https://github.com/cronusfortunam/steam-big-picture-deband/releases/latest/download/Steam-Big-Picture-Deband-Windows-x64.zip)
 
@@ -8,7 +8,11 @@
 
 ### Opción 1: Aplicación portable para Windows
 
-[Descargar ZIP de Windows x64](https://github.com/cronusfortunam/steam-big-picture-deband/releases/latest/download/Steam-Big-Picture-Deband-Windows-x64.zip). Extrae la carpeta completa, abre el ejecutable y selecciona `es`.
+[Descargar ZIP de Windows x64](https://github.com/cronusfortunam/steam-big-picture-deband/releases/latest/download/Steam-Big-Picture-Deband-Windows-x64.zip). Extrae la carpeta completa, abre el ejecutable y pulsa **ES** arriba a la derecha.
+
+[![Vista previa de la aplicación en español](docs/media/app-preview-es.png)](https://raw.githubusercontent.com/cronusfortunam/steam-big-picture-deband/main/docs/media/Steam-Big-Picture-Deband.mp4)
+
+[Ver el tutorial de 29 segundos en inglés](https://raw.githubusercontent.com/cronusfortunam/steam-big-picture-deband/main/docs/media/Steam-Big-Picture-Deband.mp4)
 
 1. Pulsa **Previsualizar** y compara ambos vídeos. El primer uso pide permiso para descargar FFmpeg (unos 31 MB) y verifica su huella SHA-256. No necesitas instalar Python.
 2. Cierra Steam por completo y pulsa **Instalar**. Abre Steam con su animación predeterminada.
