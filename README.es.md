@@ -34,7 +34,7 @@ No necesitas modificar la configuración de Windows.
 
 1. Descarga el [ZIP FFmpeg Essentials para Windows](https://www.gyan.dev/ffmpeg/builds/ffmpeg-release-essentials.zip) y descomprímelo.
 2. Abre la carpeta `bin`, donde está `ffmpeg.exe`. Pulsa en la barra de direcciones del Explorador de archivos, escribe `cmd` y pulsa Enter.
-3. Ejecuta el [comando de FFmpeg de la documentación principal](README.md#option-3-ffmpeg-only-no-app-or-python). Si Steam está instalado en otra ubicación, cambia solo la ruta después de `-i`. No tienes que configurar el PATH. Para ver el resultado, pulsa Win + R, escribe `%TEMP%` y abre `bigpicture-preview.webm`.
+3. Ejecuta el [comando de FFmpeg de la documentación principal](docs/advanced.md#ffmpeg-only). Si Steam está instalado en otra ubicación, cambia solo la ruta después de `-i`. No tienes que configurar el PATH. Para ver el resultado, pulsa Win + R, escribe `%TEMP%` y abre `bigpicture-preview.webm`.
 
 Compara los dos vídeos. Si prefieres el nuevo:
 

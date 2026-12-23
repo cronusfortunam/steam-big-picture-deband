@@ -1,6 +1,6 @@
 # Third-party notices
 
-Steam Big Picture Deband is an independent community utility, not affiliated with Valve. No Steam media or FFmpeg executables are distributed.
+Steam Big Picture Deband is an independent community utility, not affiliated with Valve. The Windows ZIP contains no Valve media or FFmpeg executables. Documentation uses stills from the Steam Big Picture startup movie © Valve Corporation for comparison. The walkthrough uses a single source frame and its processed counterpart, with no Valve audio.
 
 The portable application is built with [Python](https://www.python.org/), including its standard-library Tkinter and the Tcl/Tk runtime ([Tcl/Tk license](https://www.tcl.tk/software/tcltk/license.html)), and packaged using [PyInstaller](https://pyinstaller.org/en/stable/license.html), which provides a bootloader exception for distributed applications. The copy of the Python distribution license and available dependency license texts accompany the portable ZIP. Sources: [CPython](https://github.com/python/cpython), [Tcl](https://www.tcl.tk/software/tcltk/), [Tk](https://www.tcl.tk/software/tcltk/), [PyInstaller](https://github.com/pyinstaller/pyinstaller).
 
