@@ -80,9 +80,9 @@ jobs:
           GH_REPO: ${{ github.repository }}
           COMMIT_SHA: ${{ github.sha }}
         run: |
-          if gh release view v0.2.0 >/dev/null 2>&1; then
-            echo "v0.2.0 already exists; leaving its assets intact."
+          if gh release view v0.2.1 >/dev/null 2>&1; then
+            echo "v0.2.1 already exists; leaving its assets intact."
           else
             sha256sum --check Steam-Big-Picture-Deband-Windows-x64.zip.sha256
-            gh release create v0.2.0 --target "$COMMIT_SHA" --title "v0.2.0 — Portable Windows app" --notes "Preview, install and restore your Steam startup movie with a bilingual portable Windows app. No installed Python required. First use fetches a SHA-256-verified FFmpeg executable directly from PyPI. The ZIP is unsigned. No Valve media or FFmpeg binaries are included. Windows packaged smoke test passed." Steam-Big-Picture-Deband-Windows-x64.zip Steam-Big-Picture-Deband-Windows-x64.zip.sha256
+            gh release create v0.2.1 --target "$COMMIT_SHA" --title "v0.2.1 — Guided preview and download progress" --notes "New bilingual Windows interface with a live FFmpeg download percentage, an Install highlight after preview, and clearer playback controls. Extract the complete ZIP and open Steam-Big-Picture-Deband.exe. No installed Python required. First use fetches a SHA-256-verified FFmpeg executable directly from PyPI. The ZIP is unsigned. No Valve media or FFmpeg binaries are included. Windows packaged smoke test passed." Steam-Big-Picture-Deband-Windows-x64.zip Steam-Big-Picture-Deband-Windows-x64.zip.sha256
           fi

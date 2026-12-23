@@ -14,10 +14,10 @@ import portable_encoder as pe
 
 STRINGS = {
     "en": {
-        "intro": "Smoother dark gradients in your Steam startup movie.\nThe original is never changed.",
+        "intro": "Keep the intro. Lose the harsh bands.",
         "folder": "Steam installation", "browse": "Browse…", "preview": "Preview",
         "install": "Install", "undo": "Restore original", "original": "Play original",
-        "corrected": "Play preview", "ready": "Original video detected. Ready to preview.",
+        "corrected": "Play preview", "ready": "Ready to preview. Your original video stays untouched.",
         "installed": "The corrected intro is installed.",
         "foreign": "An existing custom intro or receipt was found. Install and restore are blocked.",
         "missing": "Steam's original intro was not found. Choose the correct Steam folder.",
@@ -25,22 +25,21 @@ STRINGS = {
                     "The app verifies both the download and executable. No Python installation is required.",
         "downloading": "Downloading and verifying FFmpeg…",
         "processing": "Processing the video. This may take a few minutes…",
-        "working": "Working…", "done_preview": "Preview is ready. Play both videos to compare.",
+        "working": "Working…", "done_preview": "Preview ready. Play both videos to compare.",
         "done_install": "Installed. Start Steam and select its default startup movie.",
         "done_undo": "Restored. Start Steam to see the original intro.",
         "steam_open": "Close Steam completely, then try again.",
-        "details": "Windows 64-bit · No Steam login · Local processing\n"
-                   "Only the startup movie is affected, not HDR or games.",
+        "details": "Local processing  ·  No Steam login  ·  Windows x64",
         "confirm_install": "Install the processed video as a Steam override? The original remains intact.",
         "confirm_undo": "Remove only the verified override created by Deband?",
         "error": "Operation stopped", "choose": "Select the Steam installation folder",
-        "ffmpeg_info": "FFmpeg info / source",
+        "ffmpeg_info": "About FFmpeg",
     },
     "es": {
-        "intro": "Degradados oscuros más suaves en la animación de Steam.\nEl vídeo original nunca se modifica.",
+        "intro": "La misma animación, con degradados más suaves.",
         "folder": "Instalación de Steam", "browse": "Buscar…", "preview": "Previsualizar",
         "install": "Instalar", "undo": "Restaurar original", "original": "Ver original",
-        "corrected": "Ver vista previa", "ready": "Vídeo original detectado. Listo para previsualizar.",
+        "corrected": "Ver vista previa", "ready": "Listo para previsualizar. El vídeo original se conserva.",
         "installed": "El vídeo corregido está instalado.",
         "foreign": "Hay un vídeo personalizado o registro previo. No se modificará ni eliminará.",
         "missing": "No se encontró el vídeo original. Selecciona la carpeta de Steam.",
@@ -48,16 +47,15 @@ STRINGS = {
                     "Se verificará la huella de la descarga y del ejecutable. No necesitas instalar Python.",
         "downloading": "Descargando y verificando FFmpeg…",
         "processing": "Procesando el vídeo. Puede tardar unos minutos…",
-        "working": "Trabajando…", "done_preview": "Vista previa lista. Reproduce ambos vídeos para comparar.",
+        "working": "Trabajando…", "done_preview": "Vista previa lista. Compara los dos vídeos.",
         "done_install": "Instalado. Abre Steam con su animación de inicio predeterminada.",
         "done_undo": "Restaurado. Abre Steam para ver la animación original.",
         "steam_open": "Cierra Steam por completo y vuelve a intentarlo.",
-        "details": "Windows 64 bits · Sin iniciar sesión · Procesamiento local\n"
-                   "Solo cambia la animación de inicio, no el HDR ni los juegos.",
+        "details": "Procesamiento local  ·  Sin iniciar sesión  ·  Windows x64",
         "confirm_install": "¿Instalar el vídeo procesado? El vídeo original se conserva.",
         "confirm_undo": "¿Retirar solo la modificación verificada que creó Deband?",
         "error": "Operación detenida", "choose": "Selecciona la carpeta de instalación de Steam",
-        "ffmpeg_info": "Información de FFmpeg / código fuente",
+        "ffmpeg_info": "Acerca de FFmpeg",
     },
 }
 
@@ -68,77 +66,141 @@ def button_states(source_exists, state, busy=False):
     return True, state == "original", state == "installed"
 
 
+BG = "#08111f"
+CARD = "#11243a"
+ICE = "#9adfff"
+
+
 class App:
     def __init__(self, root, steam=None):
         self.root = root
         self.root.title("Steam Big Picture Deband")
-        self.root.minsize(630, 405)
-        self.root.configure(bg="#101827")
+        self.root.configure(bg=BG)
         self.root.protocol("WM_DELETE_WINDOW", self.close)
         self.language = tk.StringVar(value="en")
         self.folder = tk.StringVar(value=str(steam or deband.steam_dir()))
         self.events = queue.Queue()
         self.busy = False
-        self.preview = None
-        self.preview_root = None
+        self.preview = self.preview_root = None
         self.temp = tempfile.TemporaryDirectory(prefix="steam-deband-", ignore_cleanup_errors=True)
         self.labels = {}
         self.buttons = {}
-        style = ttk.Style(root)
-        style.theme_use("clam")
-        style.configure("TFrame", background="#101827")
-        style.configure("TLabel", background="#101827", foreground="#e6edf7", font=("Segoe UI", 11))
-        style.configure("Title.TLabel", font=("Segoe UI", 22, "bold"), foreground="#f2f6ff")
-        style.configure("Muted.TLabel", foreground="#a7b6cb", font=("Segoe UI", 10))
-        style.configure("TButton", font=("Segoe UI", 10), padding=(12, 9))
-        style.configure("Accent.TButton", background="#8bd3ff", foreground="#122235", font=("Segoe UI", 11, "bold"))
-        style.map("Accent.TButton", background=[("disabled", "#546579"), ("active", "#b3e3ff")])
-        panel = ttk.Frame(root, padding=24)
+        self.style = ttk.Style(root)
+        self.style.theme_use("clam")
+        self.setup_styles()
+        self.build_banner()
+        panel = ttk.Frame(root, padding=(30, 18, 30, 12))
         panel.pack(fill="both", expand=True)
-        top = ttk.Frame(panel)
-        top.pack(fill="x")
-        ttk.Label(top, text="Big Picture Deband", style="Title.TLabel").pack(side="left")
-        language = ttk.Combobox(top, textvariable=self.language, state="readonly", values=("en", "es"), width=5)
-        language.pack(side="right")
-        language.bind("<<ComboboxSelected>>", lambda _: self.translate())
-        self.labels["intro"] = ttk.Label(panel, justify="left")
-        self.labels["intro"].pack(fill="x", pady=(8, 24))
-        self.labels["folder"] = ttk.Label(panel, style="Muted.TLabel")
-        self.labels["folder"].pack(anchor="w")
+
+        def label(parent, key, style="TLabel"):
+            widget = ttk.Label(parent, style=style)
+            self.labels[key] = widget
+            return widget
+
+        def button(parent, key, command, style="TButton"):
+            widget = ttk.Button(parent, command=command, style=style)
+            self.buttons[key] = widget
+            return widget
+
+        label(panel, "folder", "Section.TLabel").pack(anchor="w")
         row = ttk.Frame(panel)
-        row.pack(fill="x", pady=(4, 18))
-        self.entry = ttk.Entry(row, textvariable=self.folder)
-        self.entry.pack(side="left", fill="x", expand=True)
-        self.buttons["browse"] = ttk.Button(row, command=self.browse)
-        self.buttons["browse"].pack(side="right", padx=(8, 0))
-        actionrow = ttk.Frame(panel)
-        actionrow.pack(fill="x")
-        for key in ("preview", "install", "undo"):
-            button = ttk.Button(actionrow, style="Accent.TButton" if key == "preview" else "TButton",
-                                command=lambda key=key: self.start(key))
-            button.pack(side="left", fill="x", expand=True, padx=(0, 6))
-            self.buttons[key] = button
-        compare = ttk.Frame(panel)
+        row.pack(fill="x", pady=(8, 16))
+        self.entry = ttk.Entry(row, textvariable=self.folder, font=("Segoe UI", -15))
+        self.entry.pack(side="left", fill="both", expand=True)
+        button(row, "browse", self.browse).pack(side="right", padx=(10, 0))
+
+        card = ttk.Frame(panel, style="Card.TFrame", padding=(18, 14))
+        card.pack(fill="x")
+        self.status = ttk.Label(card, style="Status.TLabel", wraplength=604, justify="left")
+        self.status.pack(anchor="w")
+        self.progress = ttk.Progressbar(card, mode="indeterminate", maximum=100)
+        compare = ttk.Frame(card, style="Card.TFrame")
         compare.pack(fill="x", pady=(12, 0))
-        for key, command in (("original", self.play_original), ("corrected", self.play_preview)):
-            self.buttons[key] = ttk.Button(compare, command=command)
-            self.buttons[key].pack(side="left", padx=(0, 6))
-        self.status = ttk.Label(panel, wraplength=565, justify="left")
-        self.status.pack(fill="x", pady=(14, 8))
-        self.progress = ttk.Progressbar(panel, mode="indeterminate")
-        self.progress.pack(fill="x")
-        self.labels["details"] = ttk.Label(panel, style="Muted.TLabel")
-        self.labels["details"].pack(anchor="w", pady=(14, 4))
-        self.buttons["ffmpeg_info"] = ttk.Button(panel, command=self.ffmpeg_info)
-        self.buttons["ffmpeg_info"].pack(anchor="w")
+        button(compare, "original", self.play_original).pack(side="left", expand=True, fill="x", padx=(0, 5))
+        button(compare, "corrected", self.play_preview).pack(side="left", expand=True, fill="x", padx=(5, 0))
+        self.compare = compare
+        actions = ttk.Frame(panel)
+        actions.pack(fill="x", pady=(18, 15))
+        for index, key in enumerate(("preview", "install", "undo")):
+            actions.columnconfigure(index, weight=1, uniform="action")
+            button(actions, key, lambda k=key: self.start(k)).grid(
+                row=0, column=index, sticky="ew", padx=((0 if index == 0 else 5), (0 if index == 2 else 5)))
+        footer = ttk.Frame(panel)
+        footer.pack(fill="x", side="bottom")
+        label(footer, "details", "Muted.TLabel").pack(side="left")
+        button(footer, "ffmpeg_info", self.ffmpeg_info, "Link.TButton").pack(side="right")
         self.folder.trace_add("write", self.folder_changed)
         self.translate()
+        self.root.update_idletasks()
+        self.root.minsize(720, max(510, root.winfo_reqheight()))
         self.root.after(100, self.poll)
+
+    def setup_styles(self):
+        style = self.style
+        style.configure("TFrame", background=BG)
+        style.configure("Card.TFrame", background=CARD)
+        style.configure("TLabel", background=BG, foreground="#edf6ff", font=("Segoe UI", -16))
+        style.configure("Section.TLabel", font=("Segoe UI", -16, "bold"))
+        style.configure("Muted.TLabel", foreground="#a5bbd1", font=("Segoe UI", -13))
+        style.configure("Status.TLabel", background=CARD, foreground=ICE, font=("Segoe UI", -16, "bold"))
+        style.configure("TEntry", padding=9, fieldbackground="#0e1e32", foreground="#f2f8ff",
+                        insertcolor=ICE, bordercolor="#324d69", lightcolor=CARD, darkcolor=CARD)
+        style.map("TEntry", bordercolor=[("focus", ICE)], fieldbackground=[("disabled", CARD)])
+        style.configure("Horizontal.TProgressbar", troughcolor="#233c57", background=ICE,
+                        borderwidth=0, lightcolor=ICE, darkcolor=ICE, thickness=5)
+        for name, base, hover, ink in (
+            ("TButton", "#203b58", "#31587d", "#eef8ff"),
+            ("Accent.TButton", ICE, "#c3ebff", "#071b2e"),
+            ("Link.TButton", BG, CARD, ICE),
+            ("Lang.TButton", "#122941", "#254768", ICE),
+        ):
+            style.configure(name, background=base, foreground=ink, relief="flat", borderwidth=0,
+                            font=("Segoe UI", -14 if name in ("Link.TButton", "Lang.TButton") else -15, "bold"),
+                            padding=(10, 6 if name == "Lang.TButton" else 10), anchor="center")
+            style.map(name, background=[("disabled", "#16283c"), ("pressed", "#598fb5"), ("active", hover)],
+                      foreground=[("disabled", "#879fb6")], focuscolor=[("focus", ink)])
+
+    def build_banner(self):
+        banner = tk.Canvas(self.root, width=720, height=154, highlightthickness=0, bg="#0c192a")
+        banner.pack(fill="x")
+        # Draw the header motif locally. No image library or external assets needed.
+        self.glow = tk.PhotoImage(width=300, height=154)
+        rows = []
+        for y in range(154):
+            row = []
+            for x in range(300):
+                v = max(0, 1 - ((x - 150)**2 + (y - 77)**2)**0.5 / 150)**2
+                row.append("#%02x%02x%02x" % (12 + int(41*v), 25 + int(88*v), 42 + int(119*v)))
+            rows.append("{" + " ".join(row) + "}")
+        self.glow.put(" ".join(rows))
+        banner.create_image(544, 77, image=self.glow, tags="art")
+        for r, color in zip((39, 53, 68, 84, 101, 120), ("#62afd9", "#4584af", "#346489", "#284d6b", "#1e3b56", "#162e44")):
+            banner.create_oval(544-r, 77-r, 544+r, 77+r, outline=color, tags="art")
+        banner.create_line(486,77,508,77,520,63,534,94,550,53,563,77,602,77,
+                           fill="#b3e6ff", width=3, joinstyle="round", tags="art")
+        banner.create_oval(599,74,605,80, fill=ICE, outline="", tags="art")
+        banner.create_text(30, 18, anchor="nw", text="Steam Big Picture", font=("Segoe UI", -22, "bold"), fill="#ecf7ff")
+        banner.create_text(28, 40, anchor="nw", text="Deband", font=("Segoe UI", -49, "bold"), fill=ICE)
+        self.tagline = banner.create_text(31, 114, anchor="nw", font=("Segoe UI", -16), fill="#c1d3e6")
+        self.banner = banner
+        self.lang = ttk.Button(banner, style="Lang.TButton", width=4, command=self.switch_language)
+        self.lang.place(relx=1, x=-24, y=18, anchor="ne")
+        banner.bind("<Configure>", lambda event: self.align_art(event.width))
+
+    def align_art(self, width):
+        x, _ = self.banner.coords(self.banner.find_withtag("art")[0])
+        self.banner.move("art", width - 176 - x, 0)
+
+    def switch_language(self):
+        self.language.set("es" if self.language.get() == "en" else "en")
+        self.translate()
 
     def tr(self, key):
         return STRINGS[self.language.get()][key]
 
     def translate(self):
+        self.banner.itemconfigure(self.tagline, text=self.tr("intro"))
+        self.lang.configure(text="ES" if self.language.get() == "en" else "EN")
         for key, widget in self.labels.items():
             widget.configure(text=self.tr(key))
         for key, widget in self.buttons.items():
@@ -176,7 +238,14 @@ class App:
             self.buttons[key].configure(state="normal" if enabled and not self.busy else "disabled")
         self.entry.configure(state="disabled" if self.busy else "normal")
         label = "missing" if not found else {"original": "ready", "foreign": "foreign", "installed": "installed"}[state]
+        preview_ready = self.preview is not None and self.preview.is_file()
+        if found and state == "original" and preview_ready:
+            label = "done_preview"
+        primary = "install" if preview_ready and state == "original" else "preview"
+        for key in ("preview", "install"):
+            self.buttons[key].configure(style="Accent.TButton" if key == primary else "TButton")
         self.status.configure(text=message or self.tr(label))
+        self.lang.configure(state="disabled" if self.busy else "normal")
 
     def start(self, action):
         if self.busy:
@@ -196,6 +265,8 @@ class App:
             return
         self.busy = True
         self.refresh(self.tr("working"))
+        self.progress.pack(fill="x", pady=(5, 0), before=self.compare)
+        self.progress.configure(mode="indeterminate", value=0)
         self.progress.start(12)
         # Unique preview names mean no existing files are overwritten.
         preview = Path(self.temp.name) / f"preview-{os.urandom(8).hex()}.webm"
@@ -205,7 +276,6 @@ class App:
         try:
             encoder = None
             if action != "undo":
-                self.events.put(("status", "downloading"))
                 encoder = pe.ensure_encoder(progress=lambda count: self.events.put(("bytes", count)))
             self.events.put(("status", "processing"))
             output = deband.run_action(action, steam, preview=preview, ffmpeg=encoder)
@@ -220,12 +290,20 @@ class App:
             except queue.Empty:
                 break
             if kind == "status":
+                if value == "processing":
+                    self.progress.stop()
+                    self.progress.configure(mode="indeterminate", value=0)
+                    self.progress.start(12)
                 self.status.configure(text=self.tr(value))
             elif kind == "bytes":
-                self.status.configure(text=f"{self.tr('downloading')} {value / 1000000:.1f} MB")
+                self.progress.stop()
+                percent = min(100, value * 100 // pe.WHEEL_BYTES)
+                self.progress.configure(mode="determinate", value=percent)
+                self.status.configure(text=f"{self.tr('downloading')} {percent}%")
             else:
                 self.busy = False
                 self.progress.stop()
+                self.progress.pack_forget()
                 if kind == "done":
                     action, steam, output = value
                     if action == "preview":

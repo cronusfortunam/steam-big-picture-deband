@@ -20,6 +20,7 @@ WHEEL_SHA = "02fa47c83703c37df6bfe4896aab339013f62bf02c5ebf2dce6da56af04ffc0a"
 EXE_SHA = "2ce797a0f88d7f067180338fb227f7b1928ea727bd9a4d7a1d022f7c52af71a3"
 EXE_NAME = "ffmpeg-win-x86_64-v7.1.exe"
 MEMBER = "imageio_ffmpeg/binaries/" + EXE_NAME
+WHEEL_BYTES = 31_246_824  # Pinned PyPI wheel size for the progress indicator.
 WHEEL_LIMIT = 40 * 1024 * 1024
 EXE_LIMIT = 150 * 1024 * 1024
 
