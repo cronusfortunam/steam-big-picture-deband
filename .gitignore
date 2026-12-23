@@ -1,0 +1,5 @@
+*.webm
+*.sha256
+__pycache__/
+.venv/
+*.log
