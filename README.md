@@ -16,6 +16,12 @@ The GIF is a compressed preview of the actual filter output on an intentionally 
 
 [View the full-size Windows app screenshot](docs/media/app-preview.png)
 
+### Real Steam startup frame
+
+![Identical gradient crop from the original Steam animation and corrected override at 00:01.](docs/media/steam-gradient-comparison.png)
+
+Left: the original gradient; right: the installed Deband override, decoded from the same timestamp on Windows. The crop is shown without brightness or contrast adjustment. Open the image at full size to see the difference. This is a digital comparison, not a photograph of a display.
+
 ## Get started
 
 ### Option 1: Portable Windows app
@@ -74,8 +80,9 @@ The gradient filter smooths small steps. A little uniform luma noise breaks up f
 
 If you try it, please tell us whether the rings look less pronounced and whether HDR was on or off.
 
+- [Steam Community guide: How to fix color banding](https://steamcommunity.com/sharedfiles/filedetails/?id=3861599961)
 - [Steam Client Beta: Significant Banding Artifacts](https://steamcommunity.com/groups/SteamClientBeta/discussions/3/3710432845029406827/)
 - [Steam Client Beta: Startup video has visible colour banding](https://steamcommunity.com/groups/SteamClientBeta/discussions/3/3546050190324338134/)
 - [Report an issue](https://github.com/cronusfortunam/steam-big-picture-deband/issues) · [FFmpeg filters](https://ffmpeg.org/ffmpeg-filters.html#gradfun)
 
-Unofficial community project. No Valve video, audio or FFmpeg binaries are included. The demonstration uses generated test media.
+Unofficial community project. No complete Valve video, audio or FFmpeg binaries are included. The animated demo uses generated test media; a small still crop of the actual Steam gradient is provided for comparison.

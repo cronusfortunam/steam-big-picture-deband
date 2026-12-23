@@ -2,6 +2,8 @@
 
 [English README](README.md) · [Descargar para Windows](https://github.com/cronusfortunam/steam-big-picture-deband/releases/latest/download/Steam-Big-Picture-Deband-Windows-x64.zip)
 
+[Comparación con un fotograma real de Steam](README.md#real-steam-startup-frame) · [Guía de la comunidad Steam (en inglés)](https://steamcommunity.com/sharedfiles/filedetails/?id=3861599961)
+
 ## Guide in Spanish / Guía en español
 
 ### Opción 1: Aplicación portable para Windows
