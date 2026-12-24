@@ -4,12 +4,16 @@ The app never redistributes the wheel, and does not run pip or install Python.
 The user chooses to fetch it directly on first use.
 """
 import hashlib
+import http.client
 import io
 import os
 import ssl
+import subprocess
+import time
 from pathlib import Path
 import tempfile
 import urllib.request
+import urllib.error
 import zipfile
 
 from deband import digest
@@ -51,18 +55,82 @@ def download_context():
     return context
 
 
-def ensure_encoder(folder=None, progress=lambda count: None):
-    folder = Path(folder if folder is not None else cache_dir())
-    verified = cached_encoder(folder)
-    if verified:
-        return verified
+class NetworkDownloadError(Exception):
+    """Both verified download paths failed; the user may import the pinned wheel."""
+
+
+def bounded_read(path):
+    with Path(path).open("rb") as stream:
+        data = stream.read(WHEEL_LIMIT + 1)
+    if len(data) > WHEEL_LIMIT:
+        raise ValueError("Upstream download is larger than expected.")
+    return data
+
+
+def download_python(progress):
     data = bytearray()
-    with urllib.request.urlopen(URL, timeout=60, context=download_context()) as response:
+    with urllib.request.urlopen(URL, timeout=30, context=download_context()) as response:
         while chunk := response.read(256 * 1024):
             data += chunk
             if len(data) > WHEEL_LIMIT:
                 raise ValueError("Upstream download is larger than expected.")
             progress(len(data))
+    return data
+
+
+def native_curl():
+    if os.name != "nt":
+        return None
+    path = Path(os.environ.get("SystemRoot", r"C:\Windows")) / "System32" / "curl.exe"
+    return path if path.is_file() else None
+
+
+def download_native(curl, progress):
+    # Use only Windows' bundled curl with its normal certificate/hostname
+    # validation; ignore curlrc and refuse non-HTTPS redirects.
+    with tempfile.TemporaryDirectory(prefix="deband-download-") as temp:
+        target = Path(temp) / "encoder.whl"
+        args = [str(curl), "--disable", "--fail", "--location", "--silent", "--show-error",
+                "--proto", "=https", "--proto-redir", "=https", "--retry", "2",
+                "--retry-all-errors", "--retry-delay", "1", "--connect-timeout", "15",
+                "--max-time", "90", "--max-filesize", str(WHEEL_LIMIT),
+                "--output", str(target), URL]
+        progress(0)
+        subprocess.run(args, check=True, timeout=190, capture_output=True,
+                       creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
+        data = bounded_read(target)
+        progress(len(data))
+        return data
+
+
+def download_wheel(progress):
+    last_error = None
+    for attempt in range(2):
+        try:
+            progress(0)
+            return download_python(progress)
+        except (urllib.error.URLError, ConnectionError, TimeoutError, ssl.SSLError, http.client.IncompleteRead) as exc:
+            last_error = exc
+            cause = getattr(exc, "reason", exc)
+            if isinstance(cause, ssl.SSLCertVerificationError):
+                break  # do not weaken TLS; use Windows' own trusted client
+            if attempt == 0:
+                time.sleep(0.5)
+    curl = native_curl()
+    if curl is None:
+        raise last_error
+    try:
+        return download_native(curl, progress)
+    except (OSError, subprocess.SubprocessError) as exc:
+        raise NetworkDownloadError("FFmpeg download was interrupted. Retry or use the verified package option.") from exc
+
+
+def ensure_encoder(folder=None, progress=lambda count: None, *, wheel_path=None):
+    folder = Path(folder if folder is not None else cache_dir())
+    verified = cached_encoder(folder)
+    if verified:
+        return verified
+    data = bounded_read(wheel_path) if wheel_path is not None else download_wheel(progress)
     if hashlib.sha256(data).hexdigest() != WHEEL_SHA:
         raise ValueError("FFmpeg package SHA-256 verification failed. Nothing installed.")
     with zipfile.ZipFile(io.BytesIO(data)) as archive:

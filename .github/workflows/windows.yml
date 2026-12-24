@@ -2,7 +2,7 @@ name: Windows portable
 
 on:
   push:
-    branches: [main, feature/portable-windows, fix/portable-tls]
+    branches: [main, feature/portable-windows, fix/portable-tls, fix/portable-network]
   workflow_dispatch:
 
 permissions:
@@ -33,6 +33,9 @@ jobs:
           $p = Start-Process -FilePath $exe -ArgumentList '--smoke-test' -PassThru
           if (-not $p.WaitForExit(360000)) { Stop-Process -Id $p.Id -Force; throw 'Packaged smoke test timed out' }
           if ($p.ExitCode -ne 0) { throw "Packaged smoke test failed: $($p.ExitCode)" }
+          $native = Start-Process -FilePath $exe -ArgumentList '--smoke-test-native-download' -PassThru
+          if (-not $native.WaitForExit(360000)) { Stop-Process -Id $native.Id -Force; throw 'Native download smoke test timed out' }
+          if ($native.ExitCode -ne 0) { throw "Native download smoke test failed: $($native.ExitCode)" }
       - name: Include dependency notices and create portable ZIP
         shell: pwsh
         run: |
@@ -82,9 +85,9 @@ jobs:
           GH_REPO: ${{ github.repository }}
           COMMIT_SHA: ${{ github.sha }}
         run: |
-          if gh release view v0.2.2 >/dev/null 2>&1; then
-            echo "v0.2.2 already exists; leaving its assets intact."
+          if gh release view v0.2.3 >/dev/null 2>&1; then
+            echo "v0.2.3 already exists; leaving its assets intact."
           else
             sha256sum --check Steam-Big-Picture-Deband-Windows-x64.zip.sha256
-            gh release create v0.2.2 --target "$COMMIT_SHA" --title "v0.2.2 — Reliable first-run HTTPS verification" --notes "Fixes a first-run certificate verification failure observed in a fresh Windows Sandbox by bundling Mozilla CA roots alongside the Windows trust store. TLS certificate and hostname verification remain enabled, and both FFmpeg SHA-256 checks are unchanged. Tested in Windows CI and a real disposable Windows session including a fresh FFmpeg download, preview, install, and restore. Extract the complete ZIP and open Steam-Big-Picture-Deband.exe. No installed Python required. The ZIP is unsigned. No Valve media or FFmpeg binaries are included." Steam-Big-Picture-Deband-Windows-x64.zip Steam-Big-Picture-Deband-Windows-x64.zip.sha256
+            gh release create v0.2.3 --target "$COMMIT_SHA" --title "v0.2.3 — Resilient FFmpeg downloads" --notes "First-run download reliability: retries interrupted downloads, falls back to Windows' built-in HTTPS client, and offers a browser download plus local package import. Certificate and hostname verification and both FFmpeg SHA-256 checks remain enabled. The close-Steam warning now explains how to exit from the Windows notification area. Both HTTPS paths passed Windows CI and fresh-package processing/install/restore in a real disposable Windows session. Extract the ZIP and open Steam-Big-Picture-Deband.exe. No Python installation needed. Unsigned ZIP; no Valve media or FFmpeg binary included." Steam-Big-Picture-Deband-Windows-x64.zip Steam-Big-Picture-Deband-Windows-x64.zip.sha256
           fi

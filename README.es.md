@@ -48,3 +48,5 @@ Compara los dos vídeos. Si prefieres el nuevo:
 - **Si no hay ya un vídeo personalizado**, copia la vista previa allí con el nombre `bigpicture_startup.webm`. No sobrescribas el original ni otra personalización.
 - Abre Steam con su animación predeterminada. Para deshacer, cierra Steam y elimina únicamente la copia añadida. Si tienes dudas, no la borres.
 
+
+**¿Se interrumpe la primera descarga?** Deband vuelve a intentar las descargas temporales y puede utilizar el cliente HTTPS integrado de Windows. Si sigue sin funcionar, abre **Opciones de FFmpeg**, descarga el paquete oficial en el navegador (o desde otro ordenador) y selecciona el archivo `.whl`. Las verificaciones SHA-256 y de certificados permanecen activas.

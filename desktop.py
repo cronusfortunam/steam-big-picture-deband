@@ -1,5 +1,8 @@
 """Portable, bilingual Steam Big Picture Deband desktop application."""
 import os
+import http.client
+import ssl
+import urllib.error
 from pathlib import Path
 import queue
 import subprocess
@@ -28,12 +31,16 @@ STRINGS = {
         "working": "Working…", "done_preview": "Preview ready. Play both videos to compare.",
         "done_install": "Installed. Start Steam and select its default startup movie.",
         "done_undo": "Restored. Start Steam to see the original intro.",
-        "steam_open": "Close Steam completely, then try again.",
+        "steam_open": "Exit Steam completely: Steam → Exit, or right-click its icon next to the Windows clock and choose Exit. Closing the window alone may leave Steam running.",
         "details": "Local processing  ·  No Steam login  ·  Windows x64",
         "confirm_install": "Install the processed video as a Steam override? The original remains intact.",
         "confirm_undo": "Remove only the verified override created by Deband?",
         "error": "Operation stopped", "choose": "Select the Steam installation folder",
-        "ffmpeg_info": "About FFmpeg",
+        "ffmpeg_info": "FFmpeg options",
+        "ffmpeg_options": "Yes: open the official FFmpeg package download in your browser.\nNo: select the downloaded .whl file.\nCancel: go back.\nThe exact package and executable are verified before use.",
+        "choose_package": "Choose the downloaded FFmpeg package (.whl)",
+        "package_ready": "Package selected. It will be verified before processing.",
+        "network_error": "The automatic download could not complete. You can retry or download the package in your browser.",
     },
     "es": {
         "intro": "La misma animación, con degradados más suaves.",
@@ -50,12 +57,16 @@ STRINGS = {
         "working": "Trabajando…", "done_preview": "Vista previa lista. Compara los dos vídeos.",
         "done_install": "Instalado. Abre Steam con su animación de inicio predeterminada.",
         "done_undo": "Restaurado. Abre Steam para ver la animación original.",
-        "steam_open": "Cierra Steam por completo y vuelve a intentarlo.",
+        "steam_open": "Sal de Steam por completo: Steam → Salir, o clic derecho en su icono junto al reloj de Windows y Salir. Cerrar solo la ventana puede dejarlo en segundo plano.",
         "details": "Procesamiento local  ·  Sin iniciar sesión  ·  Windows x64",
         "confirm_install": "¿Instalar el vídeo procesado? El vídeo original se conserva.",
         "confirm_undo": "¿Retirar solo la modificación verificada que creó Deband?",
         "error": "Operación detenida", "choose": "Selecciona la carpeta de instalación de Steam",
-        "ffmpeg_info": "Acerca de FFmpeg",
+        "ffmpeg_info": "Opciones de FFmpeg",
+        "ffmpeg_options": "Sí: abrir la descarga oficial de FFmpeg en el navegador.\nNo: seleccionar el archivo .whl descargado.\nCancelar: volver.\nSe verificará el paquete y el ejecutable antes de usarlos.",
+        "choose_package": "Selecciona el paquete de FFmpeg descargado (.whl)",
+        "package_ready": "Paquete seleccionado. Se verificará antes de procesar.",
+        "network_error": "La descarga automática no se pudo completar. Puedes reintentar o descargar el paquete en el navegador.",
     },
 }
 
@@ -82,6 +93,7 @@ class App:
         self.events = queue.Queue()
         self.busy = False
         self.preview = self.preview_root = None
+        self.encoder_package = None
         self.temp = tempfile.TemporaryDirectory(prefix="steam-deband-", ignore_cleanup_errors=True)
         self.labels = {}
         self.buttons = {}
@@ -257,7 +269,7 @@ class App:
                 return
             if action in ("install", "undo") and not messagebox.askyesno("Deband", self.tr("confirm_" + action)):
                 return
-            if action != "undo" and not pe.cached_encoder(pe.cache_dir()):
+            if action != "undo" and self.encoder_package is None and not pe.cached_encoder(pe.cache_dir()):
                 if not messagebox.askyesno("FFmpeg", self.tr("download")):
                     return
         except (OSError, subprocess.SubprocessError) as exc:
@@ -276,10 +288,12 @@ class App:
         try:
             encoder = None
             if action != "undo":
-                encoder = pe.ensure_encoder(progress=lambda count: self.events.put(("bytes", count)))
+                encoder = pe.ensure_encoder(progress=lambda count: self.events.put(("bytes", count)), wheel_path=self.encoder_package)
             self.events.put(("status", "processing"))
             output = deband.run_action(action, steam, preview=preview, ffmpeg=encoder)
             self.events.put(("done", (action, steam, output)))
+        except (pe.NetworkDownloadError, urllib.error.URLError, ConnectionError, TimeoutError, ssl.SSLError, http.client.IncompleteRead):
+            self.events.put(("network_error", None))
         except (Exception, SystemExit) as exc:
             self.events.put(("error", str(exc)))
 
@@ -309,6 +323,9 @@ class App:
                     if action == "preview":
                         self.preview, self.preview_root = output, steam
                     self.refresh(self.tr("done_" + action))
+                elif kind == "network_error":
+                    self.refresh()
+                    self.ffmpeg_info(network_error=True)
                 else:
                     self.refresh()
                     messagebox.showerror(self.tr("error"), value)
@@ -327,9 +344,19 @@ class App:
         except (OSError, AttributeError) as exc:
             messagebox.showerror(self.tr("error"), str(exc))
 
-    def ffmpeg_info(self):
+    def ffmpeg_info(self, network_error=False):
+        if self.busy:
+            return
         import webbrowser
-        webbrowser.open("https://pypi.org/project/imageio-ffmpeg/0.6.0/")
+        prompt = (self.tr("network_error") + "\n\n" if network_error else "") + self.tr("ffmpeg_options")
+        answer = messagebox.askyesnocancel("FFmpeg", prompt)
+        if answer is True:
+            webbrowser.open(pe.URL)
+        elif answer is False:
+            filename = filedialog.askopenfilename(title=self.tr("choose_package"), filetypes=[("FFmpeg package", "*.whl"), ("All files", "*.*")])
+            if filename:
+                self.encoder_package = Path(filename)
+                self.refresh(self.tr("package_ready"))
 
     def close(self):
         if self.busy:
@@ -338,14 +365,22 @@ class App:
         self.root.destroy()
 
 
-def smoke_test():
+def smoke_test(force_native=False):
     # An isolated, synthetic video tests the actually packaged application.
     # No real Steam paths, settings, or processes are modified.
     with tempfile.TemporaryDirectory(prefix="deband-smoke-") as temp:
         folder = Path(temp)
         source, target, marker = deband.paths(folder)
         source.parent.mkdir(parents=True)
-        encoder = pe.ensure_encoder(folder / "encoder")
+        if force_native:
+            curl = pe.native_curl()
+            if curl is None:
+                raise RuntimeError("Windows native curl unavailable")
+            wheel = folder / "encoder.whl"
+            wheel.write_bytes(pe.download_native(curl, lambda count: None))
+            encoder = pe.ensure_encoder(folder / "encoder", wheel_path=wheel)
+        else:
+            encoder = pe.ensure_encoder(folder / "encoder")
         subprocess.run([str(encoder), "-nostdin", "-v", "error", "-f", "lavfi",
                         "-i", "testsrc2=size=128x128:rate=12", "-f", "lavfi",
                         "-i", "anullsrc", "-t", "1", "-c:v", "libvpx-vp9",
@@ -366,7 +401,9 @@ def smoke_test():
 
 
 if __name__ == "__main__":
-    if "--smoke-test" in sys.argv:
+    if "--smoke-test-native-download" in sys.argv:
+        smoke_test(force_native=True)
+    elif "--smoke-test" in sys.argv:
         smoke_test()
     else:
         root = tk.Tk()
