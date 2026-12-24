@@ -8,6 +8,9 @@ See dark rings around the controller when Steam starts? Reduce **color banding i
 
 [Download the tutorial with sound (MP4)](https://raw.githubusercontent.com/cronusfortunam/steam-big-picture-deband/main/docs/media/Steam-Big-Picture-Deband.mp4) · [Compare the still frames](#real-steam-startup-frame)
 
+
+**First download interrupted?** Deband retries a temporary connection failure and can use Windows' built-in HTTPS client. If the connection is still blocked, open **FFmpeg options**, download the pinned package in your browser (or on another computer), then select the downloaded `.whl` file. Both SHA-256 checks and certificate verification remain enabled.
+
 ## Choose one way to get started
 
 | Method | Choose this if you want to… |

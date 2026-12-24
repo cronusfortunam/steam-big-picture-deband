@@ -2,7 +2,7 @@ name: Windows portable
 
 on:
   push:
-    branches: [main, feature/portable-windows, fix/portable-tls]
+    branches: [main, feature/portable-windows, fix/portable-tls, fix/portable-network]
   workflow_dispatch:
 
 permissions:
@@ -33,6 +33,9 @@ jobs:
           $p = Start-Process -FilePath $exe -ArgumentList '--smoke-test' -PassThru
           if (-not $p.WaitForExit(360000)) { Stop-Process -Id $p.Id -Force; throw 'Packaged smoke test timed out' }
           if ($p.ExitCode -ne 0) { throw "Packaged smoke test failed: $($p.ExitCode)" }
+          $native = Start-Process -FilePath $exe -ArgumentList '--smoke-test-native-download' -PassThru
+          if (-not $native.WaitForExit(360000)) { Stop-Process -Id $native.Id -Force; throw 'Native download smoke test timed out' }
+          if ($native.ExitCode -ne 0) { throw "Native download smoke test failed: $($native.ExitCode)" }
       - name: Include dependency notices and create portable ZIP
         shell: pwsh
         run: |
