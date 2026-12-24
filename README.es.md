@@ -17,7 +17,7 @@
 ![Vista previa de la aplicación en español](docs/media/app-preview-es.png)
 
 1. Pulsa **Previsualizar** y compara ambos vídeos. El primer uso pide permiso para descargar FFmpeg (unos 31 MB) y verifica su huella SHA-256. No necesitas instalar Python.
-2. Cierra Steam por completo y pulsa **Instalar**. Abre Steam con su animación predeterminada.
+2. **Sal de Steam por completo** usando Steam → Salir, o haciendo clic derecho en el icono de Steam junto al reloj de Windows (despliega los iconos ocultos si hace falta) y elige Salir. Cerrar solo la ventana puede dejar Steam en segundo plano. Pulsa **Instalar** cuando haya salido y vuelve a abrir Steam con su animación predeterminada.
 3. Cierra Steam y pulsa **Restaurar original** si quieres volver atrás. Solo se retira la modificación verificada.
 
 El ejecutable no está firmado. No desactives la protección de Windows si lo bloquea: puedes usar el código fuente o FFmpeg directamente.
