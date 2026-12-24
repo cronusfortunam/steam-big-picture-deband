@@ -6,6 +6,7 @@ The user chooses to fetch it directly on first use.
 import hashlib
 import io
 import os
+import ssl
 from pathlib import Path
 import tempfile
 import urllib.request
@@ -36,13 +37,27 @@ def cached_encoder(folder):
     return None
 
 
+def download_context():
+    # Keep certificate and hostname verification enabled. Augment Windows'
+    # system roots with the portable bundle's Mozilla CA roots (fresh Windows
+    # profiles, including Sandbox, may not have populated system roots yet).
+    context = ssl.create_default_context()
+    try:
+        import certifi
+    except ImportError:
+        # The source CLI can still use the OS trust store.
+        return context
+    context.load_verify_locations(cafile=certifi.where())
+    return context
+
+
 def ensure_encoder(folder=None, progress=lambda count: None):
     folder = Path(folder if folder is not None else cache_dir())
     verified = cached_encoder(folder)
     if verified:
         return verified
     data = bytearray()
-    with urllib.request.urlopen(URL, timeout=60) as response:
+    with urllib.request.urlopen(URL, timeout=60, context=download_context()) as response:
         while chunk := response.read(256 * 1024):
             data += chunk
             if len(data) > WHEEL_LIMIT:

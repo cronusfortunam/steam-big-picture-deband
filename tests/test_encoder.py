@@ -39,5 +39,26 @@ class EncoderTests(unittest.TestCase):
         path.write_bytes(b"tampered")
         self.assertIsNone(pe.cached_encoder(self.root))
 
+
+class PortableTLSTests(unittest.TestCase):
+    def test_https_context_verifies_certificates_and_loads_roots(self):
+        import ssl
+        context = pe.download_context()
+        self.assertEqual(context.verify_mode, ssl.CERT_REQUIRED)
+        self.assertTrue(context.check_hostname)
+        self.assertGreater(context.cert_store_stats()['x509_ca'], 0)
+
+    def test_download_uses_verified_https_context(self):
+        import ssl
+        with tempfile.TemporaryDirectory() as folder, patch(
+            'urllib.request.urlopen', side_effect=ssl.SSLCertVerificationError('bad certificate')
+        ) as request:
+            with self.assertRaises(ssl.SSLCertVerificationError):
+                pe.ensure_encoder(folder)
+            context = request.call_args.kwargs['context']
+            self.assertTrue(context.check_hostname)
+            self.assertEqual(context.verify_mode, ssl.CERT_REQUIRED)
+            self.assertIsNone(pe.cached_encoder(folder))
+
 if __name__ == "__main__":
     unittest.main()

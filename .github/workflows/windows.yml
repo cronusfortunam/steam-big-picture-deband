@@ -2,7 +2,7 @@ name: Windows portable
 
 on:
   push:
-    branches: [main, feature/portable-windows]
+    branches: [main, feature/portable-windows, fix/portable-tls]
   workflow_dispatch:
 
 permissions:
@@ -19,11 +19,13 @@ jobs:
           python-version: '3.12'
           architecture: x64
       - name: Test shared engine and UI state
-        run: python -m unittest discover -s tests -v
+        run: |
+          python -m pip install certifi==2026.10.19
+          python -m unittest discover -s tests -v
       - name: Build portable Windows executable
         run: |
-          python -m pip install pyinstaller==6.16.0 pyinstaller-hooks-contrib==2025.9
-          python -m PyInstaller --clean --noconfirm --windowed --onedir --name Steam-Big-Picture-Deband desktop.py
+          python -m pip install pyinstaller==6.16.0 pyinstaller-hooks-contrib==2025.9 certifi==2026.10.19
+          python -m PyInstaller --clean --noconfirm --windowed --onedir --collect-data certifi --name Steam-Big-Picture-Deband desktop.py
       - name: Verify packaged UI and video lifecycle
         shell: pwsh
         run: |
@@ -47,7 +49,7 @@ jobs:
           $pylib = python -c "import pathlib,PyInstaller;print(pathlib.Path(PyInstaller.__file__).parent)"
           if (Test-Path "$pylib/COPYING.txt") { Copy-Item "$pylib/COPYING.txt" "$dest/PyInstaller-COPYING.txt" }
           $site = python -c "import site;print(site.getsitepackages()[-1])"
-          Get-ChildItem $site -Directory -Filter 'pyinstaller*.dist-info' | ForEach-Object {
+          Get-ChildItem $site -Directory -Filter '*.dist-info' | Where-Object { $_.Name -match '^(pyinstaller|certifi)' } | ForEach-Object {
             $folder = $_.Name
             Get-ChildItem $_.FullName -Recurse -File | Where-Object { $_.Name -match '^(LICENSE|COPYING|NOTICE)' } | ForEach-Object {
               Copy-Item $_.FullName "$dest/$folder-$($_.Name)"
