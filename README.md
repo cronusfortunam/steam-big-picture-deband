@@ -35,7 +35,7 @@ Compare the blue glow above the controller at **2.4 seconds**. The original is o
 1. **Extract all** files from the ZIP. Open `Steam-Big-Picture-Deband.exe` inside the extracted folder. The app is unsigned. Leave Windows security protections enabled.
 2. Check the Steam folder and click **Preview**. On first use, approve the FFmpeg download from PyPI (~31 MB). Watch the download percentage, then wait for the preview. The app checks both the package and executable against pinned SHA-256 hashes.
 3. Compare **Play original** and **Play preview** in your WebM player. You can stop here without changing Steam.
-4. Choose Steam’s default startup movie, exit Steam completely, then click **Install**. Restart Steam and enter Big Picture.
+4. Choose Steam’s default startup movie. **Exit Steam completely**: choose Steam → Exit, or right-click the Steam icon in the Windows notification area next to the clock (expand hidden icons if needed) and select Exit. Closing the window alone may leave Steam running. Once it has exited, click **Install**, then restart Steam and enter Big Picture.
 
 **To undo**, exit Steam and click **Restore original**. The app removes its copy only if it matches the saved checksum. If it detects an unfamiliar movie or receipt, leave those files in place.
 
