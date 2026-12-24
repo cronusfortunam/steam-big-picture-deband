@@ -97,3 +97,7 @@ The fix applies only to the default Windows intro. It leaves games, menus, HDR a
 [Technical details](docs/advanced.md#technical-details) · [Steam guide](https://steamcommunity.com/sharedfiles/filedetails/?id=3861599961) · [Report a problem](https://github.com/cronusfortunam/steam-big-picture-deband/issues/new)
 
 Unofficial community project. Startup frame © Valve Corporation. The ZIP contains no Valve video or audio. [Third-party notices](THIRD_PARTY_NOTICES.md)
+
+## License
+
+The project's own source code and original documentation are released under the [MIT License](LICENSE). Third-party software, trademarks and Valve artwork used for illustration remain subject to their own rights and licenses; see [third-party notices](THIRD_PARTY_NOTICES.md).

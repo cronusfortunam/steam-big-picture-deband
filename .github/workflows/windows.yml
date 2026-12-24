@@ -40,7 +40,7 @@ jobs:
         shell: pwsh
         run: |
           $dest = "dist/Steam-Big-Picture-Deband"
-          Copy-Item README.md,THIRD_PARTY_NOTICES.md $dest
+          Copy-Item README.md,LICENSE,THIRD_PARTY_NOTICES.md $dest
           $python = python -c "import sys;print(sys.base_prefix)"
           if (Test-Path "$python/LICENSE.txt") {
             Copy-Item "$python/LICENSE.txt" "$dest/Python-LICENSE.txt"

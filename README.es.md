@@ -50,3 +50,7 @@ Compara los dos vídeos. Si prefieres el nuevo:
 
 
 **¿Se interrumpe la primera descarga?** Deband vuelve a intentar las descargas temporales y puede utilizar el cliente HTTPS integrado de Windows. Si sigue sin funcionar, abre **Opciones de FFmpeg**, descarga el paquete oficial en el navegador (o desde otro ordenador) y selecciona el archivo `.whl`. Las verificaciones SHA-256 y de certificados permanecen activas.
+
+## Licencia
+
+El código propio y la documentación original del proyecto se publican bajo la [licencia MIT](LICENSE). El software de terceros, las marcas y las imágenes de Valve conservan sus propios derechos y licencias; consulta los [avisos de terceros](THIRD_PARTY_NOTICES.md).
