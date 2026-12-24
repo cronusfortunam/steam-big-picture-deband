@@ -82,9 +82,9 @@ jobs:
           GH_REPO: ${{ github.repository }}
           COMMIT_SHA: ${{ github.sha }}
         run: |
-          if gh release view v0.2.1 >/dev/null 2>&1; then
-            echo "v0.2.1 already exists; leaving its assets intact."
+          if gh release view v0.2.2 >/dev/null 2>&1; then
+            echo "v0.2.2 already exists; leaving its assets intact."
           else
             sha256sum --check Steam-Big-Picture-Deband-Windows-x64.zip.sha256
-            gh release create v0.2.1 --target "$COMMIT_SHA" --title "v0.2.1 — Guided preview and download progress" --notes "New bilingual Windows interface with a live FFmpeg download percentage, an Install highlight after preview, and clearer playback controls. Extract the complete ZIP and open Steam-Big-Picture-Deband.exe. No installed Python required. First use fetches a SHA-256-verified FFmpeg executable directly from PyPI. The ZIP is unsigned. No Valve media or FFmpeg binaries are included. Windows packaged smoke test passed." Steam-Big-Picture-Deband-Windows-x64.zip Steam-Big-Picture-Deband-Windows-x64.zip.sha256
+            gh release create v0.2.2 --target "$COMMIT_SHA" --title "v0.2.2 — Reliable first-run HTTPS verification" --notes "Fixes a first-run certificate verification failure observed in a fresh Windows Sandbox by bundling Mozilla CA roots alongside the Windows trust store. TLS certificate and hostname verification remain enabled, and both FFmpeg SHA-256 checks are unchanged. Tested in Windows CI and a real disposable Windows session including a fresh FFmpeg download, preview, install, and restore. Extract the complete ZIP and open Steam-Big-Picture-Deband.exe. No installed Python required. The ZIP is unsigned. No Valve media or FFmpeg binaries are included." Steam-Big-Picture-Deband-Windows-x64.zip Steam-Big-Picture-Deband-Windows-x64.zip.sha256
           fi
