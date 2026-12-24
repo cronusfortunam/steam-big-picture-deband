@@ -98,6 +98,10 @@ The fix applies only to the default Windows intro. It leaves games, menus, HDR a
 
 Unofficial community project. Startup frame © Valve Corporation. The ZIP contains no Valve video or audio. [Third-party notices](THIRD_PARTY_NOTICES.md)
 
+## Credits
+
+Created and maintained by [cronusfortunam](https://github.com/cronusfortunam), with AI-assisted implementation, testing and documentation using **Raspi (ChatGPT)** and ChatGPT Work.
+
 ## License
 
 The project's own source code and original documentation are released under the [MIT License](LICENSE). Third-party software, trademarks and Valve artwork used for illustration remain subject to their own rights and licenses; see [third-party notices](THIRD_PARTY_NOTICES.md).
